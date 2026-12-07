@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  
+  <!-- Configuración PWA para iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Pieza Blanca">
+  <meta name="theme-color" content="#FFFFFF">
+  
+  <!-- Ícono minimalista SVG en data-URI para pantalla de inicio de iPhone -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23FFFFFF'/%3E%3Crect x='24' y='24' width='132' height='132' rx='28' fill='none' stroke='%2318181B' stroke-width='6'/%3E%3Ccircle cx='90' cy='90' r='14' fill='%2318181B'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FFFFFF' stroke='%2318181B' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2318181B'/%3E%3C/svg%3E">
+
+  <title>Pieza Blanca</title>
+
+  <style>
+    /* ==========================================================================
+       Variables de diseño — Modo Pieza Blanca
+       ========================================================================== */
+    :root {
+      --bg: #FFFFFF;
+      --surface-subtle: #FAFAFA;
+      --border: #EAEAEA;
+      --border-strong: #D4D4D8;
+      --text-primary: #18181B;
+      --text-secondary: #71717A;
+      --text-muted: #A1A1AA;
+      --accent: #18181B;
+      --accent-text: #FFFFFF;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-full: 9999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* ==========================================================================
+       Reset y base móvil
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+    }
+
+    body {
+      /* Respeto estricto a las áreas seguras de iPhone (notch y barra inferior) */
+      padding-top: calc(env(safe-area-inset-top, 0px) + 20px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
+      padding-left: calc(env(safe-area-inset-left, 0px) + 20px);
+      padding-right: calc(env(safe-area-inset-right, 0px) + 20px);
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* ==========================================================================
+       Encabezado mínimo
+       ========================================================================== */
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-date {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .header-block {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .block-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       Secciones generales
+       ========================================================================== */
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 26px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       Bloque A — Captura Rápida del Día
+       ========================================================================== */
+    .capture-form {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .text-input {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      font-family: inherit;
+      font-size: 1rem; /* 16px evita zoom automático en iOS */
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .text-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .text-input:focus {
+      outline: none;
+      background-color: var(--bg);
+      border-color: var(--text-primary);
+    }
+
+    .btn-add {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      border: 1px solid var(--accent);
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-radius: var(--radius-md);
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-add:active {
+      transform: scale(0.96);
+      opacity: 0.85;
+    }
+
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 2px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .task-item:last-child {
+      border-bottom: none;
+    }
+
+    .task-check-btn {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.15s ease;
+    }
+
+    .task-item.completed .task-check-btn {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .task-check-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--bg);
+      stroke-width: 2.5;
+      fill: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .task-item.completed .task-check-btn svg {
+      opacity: 1;
+    }
+
+    .task-text {
+      flex: 1;
+      font-size: 0.98rem;
+      color: var(--text-primary);
+      word-break: break-word;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .task-item.completed .task-text {
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .task-delete-btn {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.25rem;
+      line-height: 1;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .task-delete-btn:active {
+      color: var(--text-primary);
+      background-color: var(--surface-subtle);
+    }
+
+    .empty-hint {
+      margin: 4px 0 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .btn-text-subtle {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-text-subtle:active {
+      color: var(--text-primary);
+      background-color: var(--surface-subtle);
+    }
+
+    /* ==========================================================================
+       Bloque B — Temporizador "Versión 70%"
+       ========================================================================== */
+    .goal-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .timer-display-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 0 6px;
+      gap: 8px;
+    }
+
+    .timer-digits {
+      font-size: 3.6rem;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .timer-status-msg {
+      min-height: 1.3em;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .timer-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 2;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent);
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      opacity: 0.88;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+      background-color: var(--surface-subtle);
+    }
+
+    /* ==========================================================================
+       Bloque C — 3 Hábitos Fijos
+       ========================================================================== */
+    .habits-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .habit-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--bg);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .habit-row:active {
+      background-color: var(--surface-subtle);
+    }
+
+    .habit-row.checked {
+      background-color: var(--surface-subtle);
+      border-color: var(--border);
+    }
+
+    .habit-checkbox {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .habit-row.checked .habit-checkbox {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .habit-checkbox svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--bg);
+      stroke-width: 2.5;
+      fill: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .habit-row.checked .habit-checkbox svg {
+      opacity: 1;
+    }
+
+    .habit-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .habit-title {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: color 0.15s ease;
+    }
+
+    .habit-row.checked .habit-title {
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .habit-sub {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       Modo "Pantalla Blanca" (Enfoque total)
+       ========================================================================== */
+    .focus-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 24px) 28px calc(env(safe-area-inset-bottom, 0px) + 32px);
+      text-align: center;
+      gap: 32px;
+    }
+
+    .focus-overlay.active {
+      display: flex;
+    }
+
+    .focus-goal-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .focus-goal-text {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .focus-digits {
+      font-size: 4.8rem;
+      font-weight: 400;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .focus-msg {
+      min-height: 1.4em;
+      font-size: 1rem;
+      color: var(--text-secondary);
+    }
+
+    .focus-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 260px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-container" id="mainApp">
+    <!-- 1. Encabezado mínimo -->
+    <header class="header">
+      <h1 class="header-date" id="currentDate">Cargando fecha...</h1>
+      <div class="header-block">
+        <span class="block-dot" aria-hidden="true"></span>
+        <span id="timeBlockLabel">...</span>
+      </div>
+    </header>
+
+    <!-- 2. Bloque A — Captura Rápida del Día -->
+    <section class="section" aria-label="Captura rápida del día">
+      <div class="section-header">
+        <h2 class="section-title">Captura rápida</h2>
+        <button type="button" class="btn-text-subtle hidden" id="clearCompletedBtn">
+          Limpiar tachados
+        </button>
+      </div>
+
+      <form class="capture-form" id="captureForm">
+        <input
+          type="text"
+          id="taskInput"
+          class="text-input"
+          placeholder="Sácalo de tu cabeza..."
+          autocomplete="off"
+          enterkeyhint="done"
+          aria-label="Agregar pendiente rápido"
+        >
+        <button type="submit" class="btn-add" aria-label="Agregar pendiente">+</button>
+      </form>
+
+      <ul class="task-list" id="taskList"></ul>
+      <p class="empty-hint hidden" id="emptyTasksHint">Mesa despejada por ahora.</p>
+    </section>
+
+    <!-- 3. Bloque B — Temporizador "Versión 70%" -->
+    <section class="section" aria-label="Temporizador Versión 70 por ciento">
+      <div class="section-header">
+        <h2 class="section-title">Versión 70% · Modo taller</h2>
+        <button type="button" class="btn-text-subtle" id="enterFocusBtn">
+          Pantalla blanca
+        </button>
+      </div>
+
+      <div class="goal-field">
+        <label for="goalInput" class="field-label">¿Qué significa "listo al 70%"?</label>
+        <input
+          type="text"
+          id="goalInput"
+          class="text-input"
+          placeholder="Ej: Enviar borrador con datos básicos"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="pill-group" role="group" aria-label="Duración del temporizador">
+        <button type="button" class="pill-btn" data-minutes="10">10 min</button>
+        <button type="button" class="pill-btn active" data-minutes="15">15 min</button>
+        <button type="button" class="pill-btn" data-minutes="25">25 min</button>
+      </div>
+
+      <div class="timer-display-wrap">
+        <div class="timer-digits" id="timerDisplay">15:00</div>
+        <div class="timer-status-msg" id="timerMessage" aria-live="polite"></div>
+      </div>
+
+      <div class="timer-actions">
+        <button type="button" class="btn-primary" id="startPauseBtn">Iniciar</button>
+        <button type="button" class="btn-secondary" id="resetTimerBtn">Reiniciar</button>
+      </div>
+    </section>
+
+    <!-- 4. Bloque C — 3 Hábitos Fijos -->
+    <section class="section" aria-label="3 hábitos fijos del día">
+      <div class="section-header">
+        <h2 class="section-title">3 hábitos fijos</h2>
+      </div>
+
+      <div class="habits-list" id="habitsList">
+        <div class="habit-row" role="checkbox" aria-checked="false" tabindex="0" data-habit="almuerzo">
+          <div class="habit-checkbox" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div class="habit-info">
+            <span class="habit-title">Almuerzo real</span>
+            <span class="habit-sub">Sin saltarlo</span>
+          </div>
+        </div>
+
+        <div class="habit-row" role="checkbox" aria-checked="false" tabindex="0" data-habit="gatos">
+          <div class="habit-checkbox" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div class="habit-info">
+            <span class="habit-title">Arena de los gatos</span>
+          </div>
+        </div>
+
+        <div class="habit-row" role="checkbox" aria-checked="false" tabindex="0" data-habit="loza">
+          <div class="habit-checkbox" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div class="habit-info">
+            <span class="habit-title">Loza inmediata</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Overlay Modo Pantalla Blanca -->
+  <div class="focus-overlay" id="focusOverlay" aria-hidden="true">
+    <div>
+      <div class="focus-goal-label">Listo al 70%</div>
+      <p class="focus-goal-text" id="focusGoalDisplay">Sin objetivo escrito</p>
+    </div>
+
+    <div class="focus-digits" id="focusTimerDisplay">15:00</div>
+    <div class="focus-msg" id="focusMessage" aria-live="polite"></div>
+
+    <div class="focus-controls">
+      <button type="button" class="btn-primary" id="focusStartPauseBtn">Iniciar</button>
+      <button type="button" class="btn-secondary" id="exitFocusBtn">Volver</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         Claves de almacenamiento local
+         ====================================================================== */
+      const STORAGE_KEYS = {
+        TASKS: 'pieza_blanca_tasks_v1',
+        GOAL: 'pieza_blanca_goal_v1',
+        HABITS: 'pieza_blanca_habits_v1',
+        HABITS_DATE: 'pieza_blanca_habits_date_v1'
+      };
+
+      /* ======================================================================
+         Utilidades de fecha y bloque horario
+         ====================================================================== */
+      function getLocalDateKey(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatSpanishDate(date = new Date()) {
+        const formatted = new Intl.DateTimeFormat('es-ES', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long'
+        }).format(date);
+        // Capitalizar la primera letra (ej. "Lunes, 7 de diciembre")
+        return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+      }
+
+      function getCurrentTimeBlock(date = new Date()) {
+        const totalMinutes = date.getHours() * 60 + date.getMinutes();
+        if (totalMinutes >= 8 * 60 + 30 && totalMinutes < 13 * 60) {
+          return 'Mañana · Pico de claridad (Admin)';
+        }
+        if (totalMinutes >= 13 * 60 && totalMinutes < 15 * 60) {
+          return 'Mediodía · Almuerzo y chats';
+        }
+        if (totalMinutes >= 15 * 60 && totalMinutes < 19 * 60) {
+          return 'Tarde · Tareas mecánicas';
+        }
+        return 'Noche · Cortafuegos (Cero decisiones)';
+      }
+
+      function updateHeader() {
+        const now = new Date();
+        document.getElementById('currentDate').textContent = formatSpanishDate(now);
+        document.getElementById('timeBlockLabel').textContent = getCurrentTimeBlock(now);
+      }
+
+      /* ======================================================================
+         Bloque A — Captura Rápida del Día
+         ====================================================================== */
+      const captureForm = document.getElementById('captureForm');
+      const taskInput = document.getElementById('taskInput');
+      const taskListEl = document.getElementById('taskList');
+      const clearCompletedBtn = document.getElementById('clearCompletedBtn');
+      const emptyTasksHint = document.getElementById('emptyTasksHint');
+
+      let tasks = [];
+
+      function loadTasks() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.TASKS);
+          tasks = saved ? JSON.parse(saved) : [];
+          if (!Array.isArray(tasks)) tasks = [];
+        } catch (e) {
+          tasks = [];
+        }
+      }
+
+      function saveTasks() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(tasks));
+        } catch (e) {
+          // Ignorar errores de cuota en modo privado
+        }
+      }
+
+      function renderTasks() {
+        taskListEl.innerHTML = '';
+
+        const hasCompleted = tasks.some(t => t.done);
+        clearCompletedBtn.classList.toggle('hidden', !hasCompleted);
+        emptyTasksHint.classList.toggle('hidden', tasks.length > 0);
+
+        tasks.forEach(task => {
+          const li = document.createElement('li');
+          li.className = 'task-item' + (task.done ? ' completed' : '');
+
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.className = 'task-check-btn';
+          checkBtn.setAttribute('aria-label', task.done ? 'Desmarcar tarea' : 'Marcar como hecha');
+          checkBtn.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+          checkBtn.addEventListener('click', () => toggleTask(task.id));
+
+          const span = document.createElement('span');
+          span.className = 'task-text';
+          span.textContent = task.text;
+          span.addEventListener('click', () => toggleTask(task.id));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'task-delete-btn';
+          delBtn.setAttribute('aria-label', 'Borrar pendiente');
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', () => deleteTask(task.id));
+
+          li.appendChild(checkBtn);
+          li.appendChild(span);
+          li.appendChild(delBtn);
+          taskListEl.appendChild(li);
+        });
+      }
+
+      function addTask(text) {
+        const clean = text.trim();
+        if (!clean) return;
+        tasks.unshift({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          text: clean,
+          done: false
+        });
+        saveTasks();
+        renderTasks();
+      }
+
+      function toggleTask(id) {
+        tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+        saveTasks();
+        renderTasks();
+      }
+
+      function deleteTask(id) {
+        tasks = tasks.filter(t => t.id !== id);
+        saveTasks();
+        renderTasks();
+      }
+
+      captureForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        addTask(taskInput.value);
+        taskInput.value = '';
+      });
+
+      clearCompletedBtn.addEventListener('click', () => {
+        tasks = tasks.filter(t => !t.done);
+        saveTasks();
+        renderTasks();
+      });
+
+      /* ======================================================================
+         Bloque B — Temporizador "Versión 70%" + Web Audio API
+         ====================================================================== */
+      const goalInput = document.getElementById('goalInput');
+      const pillButtons = document.querySelectorAll('.pill-btn');
+      const timerDisplay = document.getElementById('timerDisplay');
+      const timerMessage = document.getElementById('timerMessage');
+      const startPauseBtn = document.getElementById('startPauseBtn');
+      const resetTimerBtn = document.getElementById('resetTimerBtn');
+
+      // Elementos de Pantalla Blanca
+      const enterFocusBtn = document.getElementById('enterFocusBtn');
+      const exitFocusBtn = document.getElementById('exitFocusBtn');
+      const focusOverlay = document.getElementById('focusOverlay');
+      const focusGoalDisplay = document.getElementById('focusGoalDisplay');
+      const focusTimerDisplay = document.getElementById('focusTimerDisplay');
+      const focusMessage = document.getElementById('focusMessage');
+      const focusStartPauseBtn = document.getElementById('focusStartPauseBtn');
+
+      let selectedMinutes = 15;
+      let remainingSeconds = selectedMinutes * 60;
+      let timerInterval = null;
+      let endTimestamp = null;
+      let isRunning = false;
+      let audioCtx = null;
+
+      function loadGoal() {
+        try {
+          goalInput.value = localStorage.getItem(STORAGE_KEYS.GOAL) || '';
+        } catch (e) {}
+      }
+
+      goalInput.addEventListener('input', () => {
+        try {
+          localStorage.setItem(STORAGE_KEYS.GOAL, goalInput.value);
+        } catch (e) {}
+        updateFocusGoalText();
+      });
+
+      function updateFocusGoalText() {
+        const val = goalInput.value.trim();
+        focusGoalDisplay.textContent = val || 'Avanzar hasta la versión 70%';
+      }
+
+      function formatTime(totalSec) {
+        const safeSec = Math.max(0, totalSec);
+        const mins = Math.floor(safeSec / 60);
+        const secs = safeSec % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function syncTimerUI() {
+        const formatted = formatTime(remainingSeconds);
+        timerDisplay.textContent = formatted;
+        focusTimerDisplay.textContent = formatted;
+
+        const btnLabel = isRunning ? 'Pausar' : 'Iniciar';
+        startPauseBtn.textContent = btnLabel;
+        focusStartPauseBtn.textContent = btnLabel;
+      }
+
+      function setStatusMessage(msg) {
+        timerMessage.textContent = msg;
+        focusMessage.textContent = msg;
+      }
+
+      // Desbloquea AudioContext en iOS tras un toque del usuario
+      function unlockAudio() {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (e) {}
+      }
+
+      // Genera un tono suave y agradable tipo campana minimalista
+      function playGentleChime() {
+        try {
+          unlockAudio();
+          if (!audioCtx) return;
+
+          const now = audioCtx.currentTime;
+          const notes = [523.25, 659.25]; // Do5 y Mi5 (acorde calmo)
+
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.18 + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.18 + 1.2);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now + idx * 0.18);
+            osc.stop(now + idx * 0.18 + 1.25);
+          });
+        } catch (e) {}
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        isRunning = false;
+        endTimestamp = null;
+        syncTimerUI();
+      }
+
+      function finishTimer() {
+        stopTimer();
+        remainingSeconds = 0;
+        syncTimerUI();
+        setStatusMessage('Listo. Si llegó al 70%, ciérralo.');
+        playGentleChime();
+      }
+
+      function tick() {
+        if (!endTimestamp) return;
+        const diff = Math.ceil((endTimestamp - Date.now()) / 1000);
+        if (diff <= 0) {
+          finishTimer();
+        } else {
+          remainingSeconds = diff;
+          syncTimerUI();
+        }
+      }
+
+      function toggleStartPause() {
+        unlockAudio();
+        if (isRunning) {
+          // Pausar guardando segundos restantes exactos
+          tick();
+          stopTimer();
+        } else {
+          if (remainingSeconds <= 0) {
+            remainingSeconds = selectedMinutes * 60;
+          }
+          setStatusMessage('');
+          isRunning = true;
+          endTimestamp = Date.now() + remainingSeconds * 1000;
+          syncTimerUI();
+          timerInterval = setInterval(tick, 250);
+        }
+      }
+
+      function resetTimer() {
+        stopTimer();
+        remainingSeconds = selectedMinutes * 60;
+        setStatusMessage('');
+        syncTimerUI();
+      }
+
+      pillButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedMinutes = Number(btn.dataset.minutes);
+          pillButtons.forEach(b => b.classList.toggle('active', b === btn));
+          resetTimer();
+        });
+      });
+
+      startPauseBtn.addEventListener('click', toggleStartPause);
+      focusStartPauseBtn.addEventListener('click', toggleStartPause);
+      resetTimerBtn.addEventListener('click', resetTimer);
+
+      // Control de Modo Pantalla Blanca
+      enterFocusBtn.addEventListener('click', () => {
+        updateFocusGoalText();
+        focusOverlay.classList.add('active');
+        focusOverlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      });
+
+      exitFocusBtn.addEventListener('click', () => {
+        focusOverlay.classList.remove('active');
+        focusOverlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      });
+
+      /* ======================================================================
+         Bloque C — 3 Hábitos Fijos con reseteo automático diario
+         ====================================================================== */
+      const habitRows = document.querySelectorAll('.habit-row');
+      let habitsState = { almuerzo: false, gatos: false, loza: false };
+
+      function loadAndCheckHabitsReset() {
+        const todayKey = getLocalDateKey();
+        try {
+          const savedDate = localStorage.getItem(STORAGE_KEYS.HABITS_DATE);
+          if (savedDate !== todayKey) {
+            // Nuevo día: reiniciar los 3 hábitos automáticamente
+            habitsState = { almuerzo: false, gatos: false, loza: false };
+            localStorage.setItem(STORAGE_KEYS.HABITS_DATE, todayKey);
+            localStorage.setItem(STORAGE_KEYS.HABITS, JSON.stringify(habitsState));
+          } else {
+            const savedHabits = localStorage.getItem(STORAGE_KEYS.HABITS);
+            if (savedHabits) {
+              habitsState = { ...habitsState, ...JSON.parse(savedHabits) };
+            }
+          }
+        } catch (e) {
+          habitsState = { almuerzo: false, gatos: false, loza: false };
+        }
+        renderHabits();
+      }
+
+      function saveHabits() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.HABITS_DATE, getLocalDateKey());
+          localStorage.setItem(STORAGE_KEYS.HABITS, JSON.stringify(habitsState));
+        } catch (e) {}
+      }
+
+      function renderHabits() {
+        habitRows.forEach(row => {
+          const key = row.dataset.habit;
+          const isChecked = Boolean(habitsState[key]);
+          row.classList.toggle('checked', isChecked);
+          row.setAttribute('aria-checked', String(isChecked));
+        });
+      }
+
+      function toggleHabit(key) {
+        habitsState[key] = !habitsState[key];
+        saveHabits();
+        renderHabits();
+      }
+
+      habitRows.forEach(row => {
+        row.addEventListener('click', () => toggleHabit(row.dataset.habit));
+        row.addEventListener('keydown', (e) => {
+          if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            toggleHabit(row.dataset.habit);
+          }
+        });
+      });
+
+      /* ======================================================================
+         Inicialización y sincronización al volver a la app
+         ====================================================================== */
+      function init() {
+        updateHeader();
+        loadTasks();
+        renderTasks();
+        loadGoal();
+        syncTimerUI();
+        loadAndCheckHabitsReset();
+
+        // Actualizar encabezado y verificar cambio de día cada minuto
+        setInterval(() => {
+          updateHeader();
+          loadAndCheckHabitsReset();
+        }, 60000);
+
+        // Si vuelves a abrir la PWA al día siguiente desde segundo plano
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            updateHeader();
+            loadAndCheckHabitsReset();
+            if (isRunning) tick();
+          }
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
